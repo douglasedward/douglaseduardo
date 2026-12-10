@@ -1,16 +1,280 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Douglas Eduardo - Software Developer</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Douglas Eduardo, founding engineer</title>
+    <meta
+      name="description"
+      content="Douglas Eduardo, founding engineer at ZeroFila. Backends and AI agents that never lose a message, in TypeScript and PostgreSQL."
+    />
+    <meta name="theme-color" content="#ecebe6" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div class="curtain" aria-hidden="true">
+      <span class="curtain-mark">DE</span>
+    </div>
+    <canvas
+      id="world"
+      aria-label="Character floating in mid-air, surrounded by work history. Scroll or drag to move the work, click a piece to open it."
+    ></canvas>
+
+    <header class="top">
+      <a
+        class="mark"
+        href="/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Douglas Eduardo, home"
+        >DE</a
+      >
+      <p class="clock">Campo Grande, Brazil <time data-clock>--:--</time></p>
+      <nav class="top-nav" aria-label="Main">
+        <button type="button" data-sheet="index">Work</button>
+        <button type="button" data-sheet="about">About</button>
+        <button type="button" data-sheet="contact">Contact</button>
+      </nav>
+    </header>
+
+    <section class="intro" aria-labelledby="intro-h">
+      <h1 id="intro-h">Douglas Eduardo</h1>
+      <p>Founding engineer at ZeroFila.</p>
+      <button class="btn" type="button" data-sheet="contact">
+        Get in touch
+      </button>
+    </section>
+
+    <nav class="filters" aria-label="Filter the work">
+      <p class="filters-h">Work</p>
+      <ul>
+        <li>
+          <button type="button" data-filter="" aria-pressed="true">
+            Everything
+          </button>
+        </li>
+        <li>
+          <button type="button" data-filter="zerofila" aria-pressed="false">
+            ZeroFila <span>2026</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-filter="solaris" aria-pressed="false">
+            Solaris Neuro <span>2024</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-filter="passagensbr" aria-pressed="false">
+            PassagensBR <span>2022</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-filter="solo" aria-pressed="false">
+            Solo Propaganda <span>2020</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-filter="oss" aria-pressed="false">
+            Open source
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- <footer class="bottom">
+      <p class="bottom-stack">
+        TypeScript · React · Node.js · PostgreSQL · LLM agents
+      </p>
+      <p class="bottom-copy">© 2026 Douglas Eduardo</p>
+    </footer> -->
+
+    <div class="label" aria-hidden="true">
+      <span class="label-text"></span><span class="label-go">Open</span>
+    </div>
+
+    <!-- panels: readable without the 3D, and the full text of the site -->
+    <div class="sheets">
+      <section
+        class="sheet"
+        id="sheet-index"
+        aria-labelledby="index-h"
+        role="dialog"
+        aria-modal="false"
+      >
+        <button class="sheet-close" type="button" aria-label="Close">
+          Close
+        </button>
+        <h2 id="index-h" class="sheet-title">Work</h2>
+        <ol class="index-list">
+          <li>
+            <button type="button" data-project="zerofila">
+              <b>ZeroFila</b><span>Founding engineer, 2026 to now</span
+              ><span
+                >WhatsApp ordering for small stores, run by an LLM agent that
+                never touches a price.</span
+              >
+            </button>
+          </li>
+          <li>
+            <button type="button" data-project="solaris">
+              <b>Solaris Neuro</b><span>Founding engineer, 2024 to 2026</span
+              ><span
+                >Software for ABA therapy clinics, with an assistant that
+                respects every clinic's data.</span
+              >
+            </button>
+          </li>
+          <li>
+            <button type="button" data-project="passagensbr">
+              <b>PassagensBR</b><span>Backend engineer, 2022 to 2023</span
+              ><span
+                >Intercity bus tickets from 30+ companies; p95 search from 3s to
+                500ms.</span
+              >
+            </button>
+          </li>
+          <li>
+            <button type="button" data-project="solo">
+              <b>Solo Propaganda</b
+              ><span>Full stack developer, 2020 to 2022</span
+              ><span
+                >Real-time polls for McDonald's employees across Latin
+                America.</span
+              >
+            </button>
+          </li>
+          <li>
+            <button type="button" data-project="oss">
+              <b>Built in the open</b><span>Open source</span
+              ><span>bus-ticket, go-rtmp-hls and dougtv on GitHub.</span>
+            </button>
+          </li>
+        </ol>
+      </section>
+
+      <section
+        class="sheet"
+        id="sheet-project"
+        aria-labelledby="project-h"
+        role="dialog"
+        aria-modal="false"
+      >
+        <button class="sheet-close" type="button" aria-label="Close">
+          Close
+        </button>
+        <div class="project"></div>
+      </section>
+
+      <section
+        class="sheet"
+        id="sheet-about"
+        aria-labelledby="about-h"
+        role="dialog"
+        aria-modal="false"
+      >
+        <button class="sheet-close" type="button" aria-label="Close">
+          Close
+        </button>
+        <h2 id="about-h" class="sheet-title">About</h2>
+        <p class="sheet-lead">
+          I'm Douglas, a founding engineer working remotely from Brazil. I have
+          shipped production software since 2020, from the first version to
+          launch.
+        </p>
+        <dl class="facts">
+          <div>
+            <dt>Languages</dt>
+            <dd>TypeScript, JavaScript, SQL, Python, C#</dd>
+          </div>
+          <div>
+            <dt>Backend</dt>
+            <dd>Node.js, NestJS, Hono, Express, BullMQ, Zod, FastAPI</dd>
+          </div>
+          <div>
+            <dt>Frontend / Mobile</dt>
+            <dd>React, Next.js, React Native, Tailwind CSS, htmx</dd>
+          </div>
+          <div>
+            <dt>Data</dt>
+            <dd>PostgreSQL, MongoDB, Redis, Elasticsearch, RabbitMQ</dd>
+          </div>
+          <div>
+            <dt>Infra &amp; Observability</dt>
+            <dd>
+              Docker, Linux, AWS, Oracle Cloud, GitHub Actions, Cloudflare,
+              Sentry, Datadog, Langfuse
+            </dd>
+          </div>
+          <div>
+            <dt>Education &amp; Languages</dt>
+            <dd>
+              B.S. Information Systems, UFGD, 2022 · English (fluent),
+              Portuguese (native), Spanish (basic)
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section
+        class="sheet sheet-accent"
+        id="sheet-contact"
+        aria-labelledby="contact-h"
+        role="dialog"
+        aria-modal="false"
+      >
+        <button class="sheet-close" type="button" aria-label="Close">
+          Close
+        </button>
+        <h2 id="contact-h" class="sheet-title">Building something?</h2>
+        <p class="sheet-lead">
+          I work remotely from Brazil, UTC−4, in English or Portuguese.
+        </p>
+        <a
+          class="contact-mail"
+          href="mailto:devdouglaseduardo@gmail.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          >devdouglaseduardo<wbr />@gmail.com</a
+        >
+        <div class="contact-actions">
+          <button
+            class="btn btn-ink"
+            type="button"
+            data-copy="devdouglaseduardo@gmail.com"
+          >
+            Copy email
+          </button>
+          <a
+            class="btn btn-line"
+            href="https://www.linkedin.com/in/devdouglaseduardo"
+            target="_blank"
+            rel="noopener noreferrer"
+            >LinkedIn</a
+          >
+          <a
+            class="btn btn-line"
+            href="https://github.com/douglasedward"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub</a
+          >
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
