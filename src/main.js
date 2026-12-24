@@ -170,10 +170,22 @@ const fonts = Promise.all([
   document.fonts.load('500 40px "Bricolage Grotesque"'),
 ]).catch(() => {});
 const timeout = new Promise((r) => setTimeout(r, 2500));
+// the closed eye: `open` parts the lids, `hole` is how far the site shows inside the orange
+const eye = { left: -1900, right: 900, open: 14, hole: 0 };
+const lens = (h) =>
+  `M${eye.left} 0Q-500 ${-h} ${eye.right} 0Q-500 ${h} ${eye.left} 0Z`;
+function drawEye() {
+  const edge = lens(eye.open), hole = lens(eye.hole);
+  $(".lids-edge").setAttribute("d", "M-6000 -6000H6000V6000H-6000Z" + edge);
+  $$(".slit-glow").forEach((p) =>
+    p.setAttribute("d", lens(eye.open + +p.dataset.spread) + hole),
+  );
+  $(".slit-light").setAttribute("d", edge + hole);
+}
 // the tag writes itself, at the speed of a hand: long strokes take longer
 const written = gsap.timeline();
-if (!reduced)
-  $$(".curtain-mark path").forEach((stroke) => {
+if (!reduced) {
+  $$(".curtain-tag path").forEach((stroke) => {
     const { width, height } = stroke.getBBox();
     written.set(stroke, { visibility: "visible" }).from(stroke, {
       attr: { d: stroke.dataset.from },
@@ -181,6 +193,18 @@ if (!reduced)
       ease: "sine.inOut",
     });
   });
+  // light gathers in the slit while he writes
+  written.to(
+    eye,
+    {
+      open: 110,
+      duration: written.duration(),
+      ease: "sine.inOut",
+      onUpdate: drawEye,
+    },
+    0,
+  );
+}
 
 // building the world freezes the page for a moment, so the tag goes first
 Promise.all([Promise.race([fonts, timeout]), written])
@@ -207,15 +231,28 @@ Promise.all([Promise.race([fonts, timeout]), written])
       return;
     }
     gsap
-      .timeline({ onComplete: () => curtain.remove() })
+      .timeline({ onUpdate: drawEye, onComplete: () => curtain.remove() })
+      .to(eye, { open: 36, duration: 0.3, ease: "power2.inOut" }, 0.15)
       .to(
-        curtain,
-        { yPercent: -100, duration: 0.9, ease: "expo.inOut" },
-        0.25,
+        ".curtain-tag",
+        { y: -160, opacity: 0, duration: 0.4, ease: "power2.in" },
+        0.35,
       )
-      .call(() => world?.enter(), null, "-=0.6")
+      .to(
+        eye,
+        {
+          left: -9000,
+          right: 8000,
+          open: 5600,
+          duration: 1.5,
+          ease: "power3.inOut",
+        },
+        0.45,
+      )
+      .to(eye, { hole: 5600, duration: 1.5, ease: "power3.inOut" }, 0.6)
+      .call(() => world?.enter(), null, 0.75)
       .from(
-        ".top > *, .intro > *, .filters li, .bottom > *",
+        ".top > *, .intro > *, .filters ul, .bottom > *",
         { y: 16, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.04 },
         "-=0.35",
       );

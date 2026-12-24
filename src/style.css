@@ -194,17 +194,36 @@ a {
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--orange);
-  border-bottom: 8px solid var(--ink);
+  overflow: hidden;
 }
-.curtain-mark {
+.curtain svg {
   width: min(78vw, 900px);
-  stroke: var(--ink); /* softens the corners */
+  overflow: visible; /* the lids reach past the screen */
+}
+.lid {
+  fill: #0f0d0a;
+}
+.lid-stripes {
+  fill: #292420;
+}
+.slit-glow,
+.slit-light {
+  fill-rule: evenodd;
+}
+.slit-glow {
+  fill: #8a1d08;
+}
+.slit-light {
+  fill: var(--orange);
+}
+.curtain-tag {
+  fill: var(--cream);
+  stroke: var(--cream); /* softens the corners */
   stroke-width: 3;
   stroke-linejoin: round;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .curtain-mark path {
+  .curtain-tag path {
     visibility: hidden; /* until its turn to be written */
   }
 }
