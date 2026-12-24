@@ -19,7 +19,7 @@ export const PROJECTS = {
   },
   solaris: {
     name: "Solaris",
-    role: "Software engineer",
+    role: "Founding engineer",
     dates: "Sep 2024 to Aug 2026",
     summary:
       "Software for ABA therapy clinics, in autism care. I built the whole product with the founding clients, from the first version to production.",
@@ -36,7 +36,7 @@ export const PROJECTS = {
   passagensbr: {
     name: "PassagensBR",
     role: "Backend engineer",
-    dates: "Jun 2022 to Aug 2024",
+    dates: "2022 to 2023",
     summary: "A marketplace for intercity bus tickets.",
     points: [
       "Integrated the booking and seat APIs of more than 30 bus companies, plus their webhooks for cancellations and seat changes.",
@@ -64,7 +64,7 @@ export const PROJECTS = {
   oss: {
     name: "Built in the open",
     role: "Open source",
-    dates: "On GitHub",
+    dates: "on GitHub",
     links: [
       [
         "github.com/douglasedward/real-estate",

@@ -49,9 +49,10 @@ function showProject(id) {
   if (!p) return;
   const next = ORDER[(ORDER.indexOf(id) + 1) % ORDER.length];
   const links = p.links || (p.link ? [p.link] : []);
+  projectEl.dataset.tone = id;
   projectEl.innerHTML = `
     <h2 id="project-h" class="sheet-title">${p.name}</h2>
-    <p class="project-meta">${p.role} · ${p.dates}${links.length ? ` · ${links.map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join(" · ")}` : ""}</p>
+    <p class="project-meta">${p.role}, ${p.dates}${links.map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`).join("")}</p>
     <p class="sheet-lead">${p.summary}</p>
     <ul class="project-points">${p.points.map((x) => `<li>${x}</li>`).join("")}</ul>
     <p class="project-stack"><b>Stack</b> ${p.stack}</p>
@@ -61,6 +62,48 @@ function showProject(id) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-project]");
   if (b) showProject(b.dataset.project);
+});
+
+/* ---------- sound: starts with the first click, tap or key, the switch turns it off ---------- */
+const sound = $(".sound");
+const track = new Audio();
+track.preload = "none";
+track.src = "/track.m4a";
+track.loop = true;
+track.volume = 0;
+let soundOn = false;
+function setSound(on) {
+  soundOn = on;
+  sound.setAttribute("aria-pressed", String(on));
+  $("span", sound).textContent = on ? "on" : "off";
+  if (on)
+    track.play().catch((e) => {
+      // switching off while it loads also lands here, that one is not a failure
+      if (e.name === "AbortError") return;
+      console.error("track failed to play", e);
+      setSound(false);
+    });
+  gsap.to(track, {
+    volume: on ? 0.4 : 0,
+    duration: on ? 1.2 : 0.4,
+    ease: "none",
+    overwrite: true,
+    onComplete: () => !on && track.pause(),
+  });
+}
+sound.addEventListener("click", () => setSound(!soundOn));
+// browsers refuse sound before one of these; hovering and scrolling do not count
+const WAKE = ["click", "touchend", "keydown"];
+function wake(e) {
+  const onSwitch = e.target.closest?.(".sound"); // the switch speaks for itself
+  if (!onSwitch && navigator.userActivation?.isActive === false) return; // not enough yet, keep waiting
+  WAKE.forEach((type) => window.removeEventListener(type, wake, true));
+  if (!onSwitch) setSound(true);
+}
+WAKE.forEach((type) => window.addEventListener(type, wake, true));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) track.pause();
+  else if (soundOn) track.play().catch(() => setSound(false));
 });
 
 /* ---------- copy email ---------- */
@@ -101,7 +144,7 @@ window.addEventListener(
   { passive: true },
 );
 function hover(def) {
-  if (def) labelText.textContent = def.label;
+  if (def) labelText.textContent = def.name;
   gsap.to(label, {
     opacity: def ? 1 : 0,
     scale: def ? 1 : 0.9,
@@ -110,19 +153,41 @@ function hover(def) {
   });
 }
 
+/* ---------- on phones the header and the name cover the ends of the world ---------- */
+const phone = window.matchMedia("(max-width: 760px)");
+function covered() {
+  const top = phone.matches ? $(".top").offsetHeight : 0;
+  const bottom = phone.matches ? $(".intro").offsetHeight : 0;
+  document.documentElement.style.setProperty("--covered-top", top + "px");
+  document.documentElement.style.setProperty("--covered-bottom", bottom + "px");
+  return { top, bottom };
+}
+
 /* ---------- the world, once the type is in ---------- */
 const fonts = Promise.all([
   document.fonts.load('800 40px "Bricolage Grotesque"'),
+  document.fonts.load('800 condensed 40px "Bricolage Grotesque"'),
   document.fonts.load('500 40px "Bricolage Grotesque"'),
-  document.fonts.load('500 20px "JetBrains Mono"'),
 ]).catch(() => {});
 const timeout = new Promise((r) => setTimeout(r, 2500));
-const minShow = new Promise((r) => setTimeout(r, reduced ? 0 : 700));
+// the tag writes itself, at the speed of a hand: long strokes take longer
+const written = gsap.timeline();
+if (!reduced)
+  $$(".curtain-mark path").forEach((stroke) => {
+    const { width, height } = stroke.getBBox();
+    written.set(stroke, { visibility: "visible" }).from(stroke, {
+      attr: { d: stroke.dataset.from },
+      duration: 0.03 + Math.hypot(width, height) / 9000,
+      ease: "sine.inOut",
+    });
+  });
 
-Promise.race([fonts, timeout])
+// building the world freezes the page for a moment, so the tag goes first
+Promise.all([Promise.race([fonts, timeout]), written])
   .then(() => {
     world = createWorld($("#world"), {
       reduced,
+      covered,
       onHover: hover,
       onOpen: (def) => {
         hover(null);
@@ -132,7 +197,8 @@ Promise.race([fonts, timeout])
       },
     });
     if (!world) document.documentElement.classList.remove("js");
-    return minShow;
+    // hold the curtain for the character, but not forever
+    return Promise.race([world?.ready, new Promise((r) => setTimeout(r, 4000))]);
   })
   .then(() => {
     const curtain = $(".curtain");
@@ -142,16 +208,10 @@ Promise.race([fonts, timeout])
     }
     gsap
       .timeline({ onComplete: () => curtain.remove() })
-      .to(".curtain-mark", {
-        yPercent: -30,
-        opacity: 0,
-        duration: 0.5,
-        ease: "power3.in",
-      })
       .to(
         curtain,
         { yPercent: -100, duration: 0.9, ease: "expo.inOut" },
-        "-=0.15",
+        0.25,
       )
       .call(() => world?.enter(), null, "-=0.6")
       .from(
